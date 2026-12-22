@@ -1,8 +1,2 @@
 [build]
   publish = "public"
-
-[[redirects]]
-  from = "/api/*"
-  to = "${DASHBOARD_API_URL}/api/:splat"
-  status = 200
-  force = true
