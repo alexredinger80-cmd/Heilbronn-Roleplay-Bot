@@ -1,0 +1,19 @@
+{
+  "name": "heilbronn-roleplay-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discord.js bot and dashboard API for Heilbronn Roleplay",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "commands:deploy": "node deploy-commands.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0"
+  }
+}
