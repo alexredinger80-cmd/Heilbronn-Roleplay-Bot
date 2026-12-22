@@ -1,23 +1,15 @@
 <!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Heilbronn Roleplay | Bot Dashboard</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heilbronn Roleplay Dashboard</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#080d18;color:#edf3ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#17345b 0,transparent 35%),#080d18}.wrap{max-width:980px;margin:auto;padding:36px 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.sub{color:#93a8c8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-top:28px}.card{background:#111c2e;border:1px solid #233653;border-radius:17px;padding:22px}.label{color:#91a8c9;font-size:13px}.value{font-size:28px;font-weight:750;margin-top:9px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e05252;margin-right:8px}.online{background:#35cf87}button{background:#276bd1;color:white;border:0;border-radius:10px;padding:11px 16px;font-weight:650}footer{margin-top:24px;color:#8195b4;font-size:13px}
-</style>
-</head>
-<body><main class="wrap"><div class="top"><div><h1>Heilbronn Roleplay</h1><div class="sub">Bot Kontrollzentrum</div></div><button id="refresh">Jetzt aktualisieren</button></div>
-<div class="grid">
-<div class="card"><div class="label">Verbindungsstatus</div><div class="value" id="status">Wird geladen</div></div>
-<div class="card"><div class="label">Latenz</div><div class="value" id="ping">—</div></div>
-<div class="card"><div class="label">RAM Verbrauch</div><div class="value" id="ram">—</div></div>
-<div class="card"><div class="label">Server</div><div class="value" id="guilds">—</div></div>
-<div class="card"><div class="label">Energiemodus</div><div class="value" id="mode">—</div></div>
-<div class="card"><div class="label">Laufzeit</div><div class="value" id="uptime">—</div></div>
-</div><footer id="updated">Warte auf Bot API …</footer></main>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#edf3ff;font-family:Inter,system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(circle at 85% 0,#17345b 0,transparent 35%)}.wrap{max-width:1050px;margin:auto;padding:35px 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.muted{color:#93a8c8}.btn{display:inline-block;background:#286bd1;color:#fff;text-decoration:none;border:0;border-radius:11px;padding:12px 17px;font-weight:700;cursor:pointer}.ghost{background:#17263d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-top:25px}.card{background:#111c2e;border:1px solid #263a59;border-radius:17px;padding:22px}.label{font-size:13px;color:#91a8c9}.value{font-size:27px;font-weight:750;margin-top:10px}.panel{margin-top:24px;padding:22px;background:#111c2e;border:1px solid #263a59;border-radius:17px}.hidden{display:none}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#df5555;margin-right:8px}.online{background:#39cf8a}footer{margin-top:20px;color:#8296b4;font-size:13px}
+</style></head><body><main class="wrap"><div class="top"><div><h1>Heilbronn Roleplay</h1><div class="muted">Bot Kontrollzentrum</div></div><div><a class="btn" id="login" href="#">Mit Discord anmelden</a><a class="btn ghost hidden" id="logout" href="#">Abmelden</a></div></div>
+<section class="panel" id="welcome"><h2>Willkommen</h2><p class="muted">Melde dich mit deinem Discord Konto an um das Dashboard zu öffnen</p></section>
+<section id="dashboard" class="hidden"><div class="panel"><h2 id="user">Dashboard</h2><p class="muted">Live Status deiner Bot Instanz</p></div><div class="grid">
+<div class="card"><div class="label">Verbindungsstatus</div><div class="value" id="status">Lädt…</div></div><div class="card"><div class="label">Ping</div><div class="value" id="ping">—</div></div><div class="card"><div class="label">RAM</div><div class="value" id="ram">—</div></div><div class="card"><div class="label">Server</div><div class="value" id="guilds">—</div></div><div class="card"><div class="label">Energiemodus</div><div class="value" id="mode">—</div></div><div class="card"><div class="label">Laufzeit</div><div class="value" id="uptime">—</div></div></div><footer id="updated">Warte auf Daten…</footer></section></main>
 <script>
+const API=(new URLSearchParams(location.search)).get("api")||"";
 const $=id=>document.getElementById(id);
-async function refresh(){try{const base=window.DASHBOARD_API_URL||"";const r=await fetch(base+"/api/status",{cache:"no-store"});if(!r.ok)throw new Error("API nicht erreichbar");const d=await r.json();$("status").innerHTML='<span class="dot '+(d.online?"online":"")+'"></span>'+(d.online?"Online":"Offline");$("ping").textContent=d.latency+" ms";$("ram").textContent=(d.memory/1048576).toFixed(1)+" MB";$("guilds").textContent=d.guilds;$("mode").textContent=d.mode;$("uptime").textContent=Math.floor(d.uptime/3600)+"h "+Math.floor(d.uptime%3600/60)+"m";$("updated").textContent="Zuletzt aktualisiert: "+new Date(d.updatedAt).toLocaleTimeString("de-DE")}catch(e){$("status").textContent="Nicht verbunden";$("updated").textContent=e.message+" · API URL konfigurieren"}}
-$("refresh").addEventListener("click",refresh);refresh();setInterval(refresh,1000);
+$("login").href=API+"/auth/discord";$("logout").href=API+"/auth/logout";
+async function load(){try{const me=await fetch(API+"/api/me",{credentials:"include"});if(!me.ok)throw Error("not_logged_in");const user=await me.json();$("welcome").classList.add("hidden");$("dashboard").classList.remove("hidden");$("login").classList.add("hidden");$("logout").classList.remove("hidden");$("user").textContent="Hallo "+(user.global_name||user.username);const r=await fetch(API+"/api/status",{credentials:"include",cache:"no-store"});const d=await r.json();$("status").innerHTML='<span class="dot '+(d.online?"online":"")+'"></span>'+(d.online?"Online":"Offline");$("ping").textContent=d.latency+" ms";$("ram").textContent=(d.memory/1048576).toFixed(1)+" MB";$("guilds").textContent=d.guilds;$("mode").textContent=d.mode;$("uptime").textContent=Math.floor(d.uptime/3600)+"h "+Math.floor(d.uptime%3600/60)+"m";$("updated").textContent="Aktualisiert "+new Date(d.updatedAt).toLocaleTimeString("de-DE")}catch(e){$("welcome").classList.remove("hidden");}}
+load();setInterval(()=>{if(!$("dashboard").classList.contains("hidden"))load()},1000);
 </script></body></html>
