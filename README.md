@@ -1,24 +1,30 @@
-# Heilbronn Roleplay Discord Bot
+# Heilbronn Roleplay Bot
 
-Discord.js v14 Bot mit Status-API und Netlify-Dashboard. JavaScript only, Node.js 22+.
+Discord.js v14 · Node.js 22+ · JavaScript · OAuth2 Dashboard API.
 
-## Lokal starten
-1. Node.js 22 oder neuer installieren.
-2. `npm install`
-3. `.env.example` nach `.env` kopieren.
-4. `DISCORD_TOKEN`, `CLIENT_ID` und optional `GUILD_ID` eintragen.
-5. `npm start`
+## Umgebungsvariablen auf Discloud/Pterodactyl
+- DISCORD_TOKEN: Bot Token
+- CLIENT_ID: Discord Application ID
+- CLIENT_SECRET: Discord OAuth2 Client Secret
+- GUILD_ID: optional, für schnelle Guild Command Registrierung
+- DASHBOARD_URL: öffentliche Netlify URL, z.B. https://dein-dashboard.netlify.app
+- API_PUBLIC_URL: öffentliche HTTPS URL dieses Express Servers
+- SESSION_SECRET: langer zufälliger geheimer Wert
+- PORT: vom Hoster vorgegeben oder 3000
 
-## Discord Developer Portal
-Im Developer Portal eine Application und einen Bot erstellen. Den Bot mit den Scopes `bot` und `applications.commands` einladen. Benötigte Rechte je nach Funktionen: Nachrichten senden, Nachrichten verwalten, Mitglieder kicken/bannen und moderieren.
+## Discord OAuth2
+Im Discord Developer Portal unter OAuth2 Redirects exakt `https://DEINE-API-DOMAIN/auth/callback` eintragen. OAuth2 Scope identify und guilds werden verwendet. Das Client Secret gehört nur als Environment Variable auf den API Hoster, niemals in GitHub oder Netlify Frontend.
 
-## Hosting
-Bot und API auf Discloud oder Pterodactyl starten. Netlify hostet nur den Ordner `public`. Setze in Netlify die Umgebungsvariable `DASHBOARD_API_URL` auf die öffentliche HTTPS-Adresse deiner Bot-API. Setze außerdem `DASHBOARD_API_URL` in der Netlify Site-Konfiguration für den Redirect. Niemals Token oder Client Secret ins Repository committen.
+## Netlify
+Build command leer lassen, Publish directory `public`. Nach Deploy die API Adresse als Query Parameter öffnen:
+`https://DEIN-NETLIFY-NAME.netlify.app/?api=https://DEINE-API-DOMAIN`
+Der Browser meldet sich beim API Server an. Für produktiven Betrieb müssen API und Dashboard unter HTTPS laufen. Bei getrennten Domains kann der Browser Session-Cookies je nach SameSite/Third-Party-Cookie-Regeln blockieren; am zuverlässigsten ist eine eigene gemeinsame Domain oder ein Reverse Proxy unter derselben Site.
 
-## Status
-Das Dashboard aktualisiert sich jede Sekunde. Polling jede Millisekunde wäre unnötig und würde API und Browser belasten. `/energie` schaltet interne Modi um; es kann keine RAM-Grenze beim Hoster verändern.
+## Start
+`npm install` und `npm start`.
 
-## Enthaltene Befehle
-/ ping, /help, /botstatus, /energie, /serverinfo, /userinfo, /avatar, /say, /clear, /kick, /ban, /timeout, /announce, /notruf, /dienst, /ticket, /einsatz, /funk.
+## Commands
+Es werden 80+ Slash-Commands registriert. Darunter Moderation, RP-Einsätze, Funk, Dienst, Tickets, Fraktionen, Bewerbungen, Support und Serververwaltung. Einige RP-Kommandos protokollieren derzeit eine Meldung als Embed; sie benötigen noch Kanal-IDs und serverbezogene Abläufe für vollständige Automatisierung.
 
-Weitere RP-Module wie Ticket-Kanal-Erstellung, Rollenverwaltung, Einsatzprotokolle und OAuth2-Dashboard-Login sind noch nicht Bestandteil dieser ersten Version.
+## Energie und Status
+Dashboard refresh jede Sekunde. /energie bietet Sparmodus, Normal und Höchstleistung. Es kann keine RAM-Grenze des Hosters verändern; es steuert nur den internen Modus.
